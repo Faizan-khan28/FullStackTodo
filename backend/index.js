@@ -1,39 +1,40 @@
-const express = require('express')
-const env = require('dotenv');
-const mongoose = require('mongoose')
-const todoRoutes = require('./routes/todo')
-const userRoutes = require("./routes/userRoute")
-const cors = require("cors");
+import express from "express";
+import mongoose from "mongoose";
+import dotenv from "dotenv";
+import cors from "cors";
+import todoRoute from "../backend/routes/todo.route.js";
+import userRoute from "../backend/routes/user.route.js";
+import cookieParser from "cookie-parser";
 const app = express();
+dotenv.config();
 
-env.config()
+const PORT = process.env.PORT || 8003;
+const DB_URI = process.env.MONGODB_URI;
 
-const Port = process.env.Port || 8003 ;
-const Db_URL = process.env.databaseURL;
-
-// middleware
+// middlewares
 app.use(express.json());
-app.use(cors({
-    origin : process.env.FRONTEND_URL,
-    credentials : true,
-    methods : "GET,POST,PUT,DELETE",
-    allowedHeaders : ["Content-type", "Authorization"]
-}));
+app.use(cookieParser());
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL,
+    credentials: true,
+    methods: "GET,POST,PUT,DELETE",
+    allowedHeaders: ["Content-Type", "Authorization"], // Add other headers you want to allow here.
+  })
+);
 
+// Database connection code
 try {
-    mongoose.connect(Db_URL)
-    console.log('Connected to MongoDB')
+  await mongoose.connect(DB_URI);
+  console.log("Connected to MongoDB");
 } catch (error) {
-    console.log(error)
+  console.log(error);
 }
 
 // routes
+app.use("/todo", todoRoute);
+app.use("/user", userRoute);
 
-app.use("/todo", todoRoutes)
-app.use("/user", userRoutes)
-
-app.get("/" , (req, res) => {
-    res.send("server started");
-})
-
-app.listen(Port, ()=> console.log(`server started at port: ${Port}`))
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+});
